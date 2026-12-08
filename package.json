@@ -1,0 +1,25 @@
+{
+  "name": "gr-click",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0",
+    "build": "tsc && vite build",
+    "prebuild": "node scripts/package-source.mjs",
+    "test": "node --experimental-strip-types scripts/verify-clock.ts && node --experimental-strip-types scripts/verify-fever.ts && node --test scripts/proxy.test.mjs",
+    "predev": "node scripts/restore-schools.mjs"
+  },
+  "dependencies": {
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "typescript": "^5.7.0",
+    "vite": "^6.0.0"
+  },
+  "engines": {
+    "node": "22.x"
+  },
+  "devDependencies": {
+    "fflate": "^0.8.4"
+  }
+}

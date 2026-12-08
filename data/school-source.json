@@ -1,0 +1,15 @@
+{
+  "source": "공공데이터포털 전국초중등학교위치표준데이터",
+  "url": "https://www.data.go.kr/data/15021148/standard.do",
+  "fetchedAt": "2026-12-06",
+  "sourceDate": [
+    "2026-10-01"
+  ],
+  "count": 12004,
+  "levels": {
+    "고등학교": 2402,
+    "중학교": 3316,
+    "초등학교": 6286
+  },
+  "sha256": "2468e36257d96430ed3e4b02cc56810d7b43244a8c04a0a5b76eabfb32d20b5e"
+}
