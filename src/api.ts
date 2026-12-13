@@ -1,7 +1,7 @@
 import {ENGINE_VERSION} from './engine';
 export type School={id:string;name:string;province:string;district:string;level:string;address:string;source_date:string};
 export type RankSchool=School&{score:number;hits:number;rank:number|null};
-export type RankGroup={id:string;rank:number|null;total:number;score:number;gap:number;leaderboard:RankSchool[];rivals:RankSchool[]};
+export type RankGroup={id:string;rank:number|null;total:number;score:number;gap:number;leaderboard:RankSchool[];rivals:RankSchool[];neighbors?:RankSchool[];participating?:number};
 export type Rankings={school:School;week:string;groups:RankGroup[]};
 export type Run={id:string;seed:number;token:string;version:string};
 export type RecordedInput={t:number;x?:number;y?:number;kind?:'rescue'};

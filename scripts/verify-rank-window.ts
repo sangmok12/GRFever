@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';
+import {rankWindow} from '../src/rank-reveal.ts';
+import type {RankSchool,RankGroup} from '../src/api.ts';
+const rows:RankSchool[]=Array.from({length:15},(_,i)=>({id:`school-${i+1}`,name:`학교${i+1}`,score:1500-i*100,rank:i+1,hits:0,province:'서울',district:'송파구',level:'초등학교',address:'',source_date:''}));
+const group:RankGroup={id:'local-level',rank:10,total:20,score:600,gap:100,leaderboard:rows.slice(0,8),rivals:[],neighbors:rows.slice(7,12)};
+assert.deepEqual(rankWindow(group,'school-10').map(s=>s.rank),[8,9,10,11,12]);
+assert.deepEqual(rankWindow({...group,neighbors:rows.slice(0,5)},'school-1').map(s=>s.rank),[1,2,3,4,5]);
+assert.deepEqual(rankWindow({...group,neighbors:rows.slice(10)},'school-15').map(s=>s.rank),[11,12,13,14,15]);
+const mine={...rows[0],score:0,rank:null};const zero={...rows[1],score:0,rank:null};
+assert.deepEqual(rankWindow({...group,neighbors:[mine,zero]},mine.id).map(s=>s.id),[mine.id]);
+assert.deepEqual(rankWindow({...group,neighbors:[rows[0],rows[0],rows[1]]},rows[0].id).map(s=>s.id),['school-1','school-2']);
+assert.deepEqual(rankWindow(group,'missing-school'),[]);
+console.log('PASS rank reveal window: middle, first, last, one-school, zero-score exclusion, duplicates');

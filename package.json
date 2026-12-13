@@ -5,7 +5,7 @@
     "dev": "vite --host 0.0.0.0",
     "build": "tsc && vite build",
     "prebuild": "node scripts/package-source.mjs",
-    "test": "node --experimental-strip-types scripts/verify-clock.ts && node --experimental-strip-types scripts/verify-fever.ts && node --test scripts/proxy.test.mjs && node --experimental-strip-types scripts/verify-rivals.ts && node --experimental-strip-types scripts/verify-social.ts",
+    "test": "node --experimental-strip-types scripts/verify-clock.ts && node --experimental-strip-types scripts/verify-fever.ts && node --test scripts/proxy.test.mjs && node --experimental-strip-types scripts/verify-rivals.ts && node --experimental-strip-types scripts/verify-social.ts && node --experimental-strip-types scripts/verify-rank-window.ts",
     "predev": "node scripts/restore-schools.mjs"
   },
   "dependencies": {

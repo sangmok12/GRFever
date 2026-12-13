@@ -12,8 +12,10 @@ assert.deepEqual(ids(ranks([[own,school('a')],[school('a'),school('b')],[school(
 assert.deepEqual(ids(ranks([[],[],[school('national-level')],[school('national-level'),school('national-all')]])),['national-level','national-all']);
 // Recorded ranks precede unranked schools; tied ranks are retained.
 const tied=ranks([[school('unranked',null,0),school('tie-b',1),school('tie-a',1),school('third',3)]]);
-assert.deepEqual(ids(tied),['tie-a','tie-b','third','unranked']);
+assert.deepEqual(ids(tied),['tie-a','tie-b','third']);
 assert.deepEqual(selectRivals(tied,'new-school'),[]);
 assert.deepEqual(selectRivals(null,'ours'),[]);
 assert.deepEqual(ids(ranks([[own],[],[],[]])),[]);
 console.log('PASS rival priority, ranked order, fallback, ties, deduplication, school switch');
+
+assert.deepEqual(ids(ranks([[school('zero',null,0),school('local')],[school('zero2',null,0),school('local'),school('other-level')],[school('country-level')],[school('country-all')]])),['local','other-level','country-level','country-all']);
