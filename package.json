@@ -6,7 +6,9 @@
     "build": "tsc && vite build",
     "prebuild": "node scripts/package-source.mjs",
     "test": "node --experimental-strip-types scripts/verify-clock.ts && node --experimental-strip-types scripts/verify-fever.ts && node --test scripts/proxy.test.mjs && node --experimental-strip-types scripts/verify-rivals.ts && node --experimental-strip-types scripts/verify-social.ts && node --experimental-strip-types scripts/verify-rank-window.ts",
-    "predev": "node scripts/restore-schools.mjs"
+    "predev": "node scripts/restore-schools.mjs",
+    "test:browser": "node scripts/verify-rank-browser.mjs",
+    "pretest:browser": "npm run build"
   },
   "dependencies": {
     "@types/react": "^19.0.0",
@@ -20,6 +22,7 @@
     "node": "22.x"
   },
   "devDependencies": {
-    "fflate": "^0.8.4"
+    "fflate": "^0.8.4",
+    "playwright": "^1.66.0"
   }
 }

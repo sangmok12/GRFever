@@ -110,3 +110,14 @@ Edge Function은 `verify_jwt=false`이며 직접 발급한 256비트 익명 토�
 ## 점수 타일 / 학교 변경
 초록 목표에는 학교명이나 + 아이콘 대신 다음 성공의 실제 획득 점수(10/20/30/40)를 SVG 숫자로 표시합니다. 예를 들어 4콤보에서는 다음 성공이 5콤보이므로 미리 20점을 표시하며 색상도 다음 점수 단계와 맞춥니다. 콤보·피버·점수 계산 규칙은 같습니다.
 학교 카드는 정적인 학교 정보와 명시적인 학교 변경 버튼 한 곳으로 구성됩니다. 보라색 키캡 버튼, 베벨 점수 타일, 시상대 받침대와 네온 테두리는 `src/arcade-skin.css`에 있습니다.
+
+## 종료 순위 연출 브라우저 검증
+실제 학교 목록은 결과 화면 안에서 CSS로 움직이고, 완료 상태는 별도 타이머로 확정합니다. 브라우저의 Web Animations API나 `Animation.finished`에 의존하지 않으며, 다시 보기는 재생 중에도 누를 수 있습니다.
+
+```sh
+npx playwright install chromium webkit
+npm run test:browser
+GR_BROWSER=webkit npm run test:browser
+```
+
+배포용 빌드로 모바일 Chromium과 Safari 계열 WebKit을 검사합니다. 애니메이션 API가 없거나 예외를 던지거나 완료되지 않는 경우, CSS 모션 비활성화, 모션 줄이기, 연속 다시 보기에서도 실제 학교 목록·확정 순위·재생 버튼이 정상인지 확인합니다. GitHub Actions에서도 두 엔진으로 실행합니다. 시스템 Chromium을 쓸 때는 `GR_CHROMIUM_PATH=/usr/bin/chromium`을 지정할 수 있습니다.

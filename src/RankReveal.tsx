@@ -11,28 +11,19 @@ export function RankReveal({data,error,onRetry,audio,sound}:{data:Rankings|null;
  const played=useRef<{data:Rankings;replay:number}|null>(null);
  const group=data?.groups.find(g=>g.id==='local-level');
  const rows=useMemo(()=>data&&group?rankWindow(group,data.school.id):[],[data,group]);
- // One real list stays mounted throughout. Only compositor transforms move;
- // no fabricated ranks, repeated schools, per-frame React renders, or reparenting.
+ // CSS owns movement; a separate deadline owns completion. Neither replay nor
+ // the real rank can get stuck waiting for a browser animation API/promise.
  useLayoutEffect(()=>{
-  if(!data||!list.current)return;
-  if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){moving.current=false;SetLanded(true);return}
-  moving.current=true;
-  SetLanded(false);
-  const track=list.current,animations:Animation[]=[];
-  const distance=Math.min(150,Math.max(68,track.getBoundingClientRect().height*.7));
-  const motion=track.animate([
-   {transform:`translate3d(0,${distance}px,0)`,opacity:0,offset:0,easing:'cubic-bezier(.18,.65,.25,1)'},
-   {transform:'translate3d(0,-7px,0)',opacity:1,offset:.78,easing:'cubic-bezier(.3,0,.2,1)'},
-   {transform:'translate3d(0,0,0)',opacity:1,offset:1}
-  ],{duration:RANK_MOTION_MS,fill:'both'});
-  animations.push(motion);
-  Array.from(track.children).forEach((row,i)=>animations.push(row.animate([
-   {transform:`translate3d(${i%2?-22:22}px,0,0)`,opacity:0},
-   {transform:'translate3d(0,0,0)',opacity:1}
-  ],{duration:560,delay:100+i*65,easing:'cubic-bezier(.16,1,.3,1)',fill:'both'})));
-  let active=true;
-  void motion.finished.then(()=>{if(active){moving.current=false;SetLanded(true)}}).catch(()=>{});
-  return()=>{active=false;moving.current=false;animations.forEach(animation=>animation.cancel())};
+  if(!data||!group||!rows.some(s=>s.id===data.school.id))return;
+  const track=list.current;
+  if(track){const distance=Math.min(150,Math.max(68,track.getBoundingClientRect().height*.7));track.style.setProperty('--rank-travel',`${distance}px`)}
+  const started=performance.now();
+  moving.current=true;SetLanded(false);
+  const finish=()=>{moving.current=false;SetLanded(true)};
+  const timer=window.setTimeout(finish,RANK_MOTION_MS);
+  const visible=()=>{if(!document.hidden&&performance.now()-started>=RANK_MOTION_MS)finish()};
+  document.addEventListener('visibilitychange',visible);
+  return()=>{window.clearTimeout(timer);document.removeEventListener('visibilitychange',visible);moving.current=false};
  },[data,rows,replay]);
  // Independent of the landing state so the chord's tail isn't cut off.
  useEffect(()=>{
@@ -61,8 +52,8 @@ export function RankReveal({data,error,onRetry,audio,sound}:{data:Rankings|null;
   </div>
   <div className="rank-viewport">
    <div className="rank-lanes" aria-hidden="true"><i/><i/><i/></div>
-   <ol className="rank-list-track" ref={list} aria-label="앞뒤 학교 순위">
-    {rows.map(s=><li className={`rank-row${s.id===data.school.id?' our-rank':''}`} key={s.id} aria-current={s.id===data.school.id?'true':undefined}>
+   <ol className="rank-list-track" ref={list} data-cycle={replay%2} style={{'--rank-motion':`${RANK_MOTION_MS}ms`} as import('react').CSSProperties} aria-label="앞뒤 학교 순위">
+    {rows.map((s,i)=><li className={`rank-row${s.id===data.school.id?' our-rank':''}`} key={s.id} style={{'--row-delay':`${100+i*65}ms`} as import('react').CSSProperties} aria-current={s.id===data.school.id?'true':undefined}>
      <b className="rank-position">{s.rank??'—'}<small>위</small></b>
      <span className="rank-school" title={s.name}><span className="rank-school-name">{shortSchoolName(s.name)}</span>{s.id===data.school.id&&<small>우리 학교</small>}</span>
      <strong>{s.score.toLocaleString()}<small>점</small></strong>
@@ -72,7 +63,7 @@ export function RankReveal({data,error,onRetry,audio,sound}:{data:Rankings|null;
   </div>
   <div className="rank-footer">
    <p className="rank-chase" aria-live="polite">{landed?chase:'\u00a0'}</p>
-   <button className="rank-replay" aria-label="순위 다시 보기" onClick={()=>Replay(n=>n+1)} disabled={!landed}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9a8 8 0 1 1 0 6M4 3v6h6"/></svg>다시 보기</button>
+   <button className="rank-replay" aria-label="순위 다시 보기" onClick={()=>Replay(n=>n+1)}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9a8 8 0 1 1 0 6M4 3v6h6"/></svg>다시 보기</button>
   </div>
  </section>;
 }

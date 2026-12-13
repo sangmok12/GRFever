@@ -90,3 +90,20 @@
 .rank-reveal .rank-school>small{display:inline-block;flex-shrink:0;width:auto;margin:0;padding:2px 4px;font-size:8px;line-height:1.1;color:#d7f6c0}
 .rank-reveal .rank-position>small,.rank-reveal .rank-row>strong>small{display:inline;margin:0 0 0 3px;width:auto;font-size:9px;line-height:1}
 @media(max-height:740px) and (max-width:700px){.rank-reveal .rank-school{gap:5px}.rank-reveal .rank-school>small{font-size:7px}}
+/* Broad mobile compatibility: CSS movement with a JS deadline, never WAAPI. */
+.rank-list-track{--rank-travel:88px;transform:translate3d(0,0,0);opacity:1}
+.is-arriving .rank-list-track{animation:rank-list-arrive-a var(--rank-motion,1800ms) linear both}
+.is-arriving .rank-list-track[data-cycle="1"]{animation-name:rank-list-arrive-b}
+.is-arriving .rank-list-track>.rank-row{animation:rank-row-enter-a 560ms cubic-bezier(.16,1,.3,1) var(--row-delay,100ms) both}
+.is-arriving .rank-list-track[data-cycle="1"]>.rank-row{animation-name:rank-row-enter-b}
+.is-landed .rank-list-track,.is-landed .rank-list-track>.rank-row{animation:none;transform:translate3d(0,0,0);opacity:1}
+@keyframes rank-list-arrive-a{0%{transform:translate3d(0,var(--rank-travel),0);opacity:0;animation-timing-function:cubic-bezier(.18,.65,.25,1)}78%{transform:translate3d(0,-7px,0);opacity:1;animation-timing-function:cubic-bezier(.3,0,.2,1)}100%{transform:translate3d(0,0,0);opacity:1}}
+@keyframes rank-list-arrive-b{0%{transform:translate3d(0,var(--rank-travel),0);opacity:0;animation-timing-function:cubic-bezier(.18,.65,.25,1)}78%{transform:translate3d(0,-7px,0);opacity:1;animation-timing-function:cubic-bezier(.3,0,.2,1)}100%{transform:translate3d(0,0,0);opacity:1}}
+@keyframes rank-row-enter-a{from{transform:translate3d(22px,0,0);opacity:0}to{transform:translate3d(0,0,0);opacity:1}}
+@keyframes rank-row-enter-b{from{transform:translate3d(22px,0,0);opacity:0}to{transform:translate3d(0,0,0);opacity:1}}
+@keyframes rank-soft-a{from{opacity:.35}to{opacity:1}}
+@keyframes rank-soft-b{from{opacity:.35}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){.is-arriving .rank-list-track{animation:rank-soft-a 600ms ease-out both}.is-arriving .rank-list-track[data-cycle="1"]{animation-name:rank-soft-b}.is-arriving .rank-list-track>.rank-row{animation:none!important;transform:none;opacity:1}}
+.rank-reveal .rank-replay{position:relative;z-index:3;min-height:44px;min-width:88px;padding:8px 10px;border:1px solid #679b8d66;border-radius:6px;background:#223a3a66;color:#bddfd1;font-weight:700;touch-action:manipulation}
+.rank-reveal .rank-replay:active{background:#385c4b;transform:translateY(1px)}
+.rank-reveal .rank-footer{min-height:52px}
