@@ -16,7 +16,7 @@ export function createProxyHandler(fetchImpl=fetch){return async function handle
   if(Buffer.byteLength(raw)>LIMIT)return fail(413,'요청이 너무 큽니다');
   const payload=JSON.parse(raw);if(!payload||typeof payload!=='object'||Array.isArray(payload))return fail(400,'올바른 JSON 객체가 필요합니다');
  }catch{return fail(400,'요청 형식 오류')}
- const headers={'content-type':'application/json',apikey:PUBLIC_KEY,'x-gr-token':first(req.headers['x-gr-token'])};
+ const headers={'content-type':'application/json',apikey:PUBLIC_KEY,'x-gr-token':first(req.headers['x-gr-token']),'x-gr-admin-token':first(req.headers['x-gr-admin-token'])};
  // Forward the client address provided by the hosting platform for existing rate limits.
  const ip=first(req.headers['x-vercel-forwarded-for'])||first(req.headers['x-forwarded-for'])||req.socket?.remoteAddress;
  if(ip)headers['x-forwarded-for']=ip.split(',')[0].trim();

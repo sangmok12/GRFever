@@ -8,3 +8,5 @@ public/gr-click-source.zip
 *.log
 .DS_Store
 public/schools.json
+
+supabase/.temp/
