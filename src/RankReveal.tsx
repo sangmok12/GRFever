@@ -7,7 +7,7 @@ import './rank-reveal.css';
 
 export function RankReveal({data,error,onRetry,audio,sound}:{data:Rankings|null;error:string;onRetry:()=>void;audio:AudioContext|null;sound:boolean}){
  const [landed,SetLanded]=useState(false),[replay,Replay]=useState(0);
- const list=useRef<HTMLOListElement>(null),moving=useRef(false);
+ const list=useRef<HTMLOListElement>(null),track=useRef<HTMLDivElement>(null),finalSegment=useRef<HTMLDivElement>(null),viewport=useRef<HTMLDivElement>(null),moving=useRef(false);
  const played=useRef<{data:Rankings;replay:number}|null>(null);
  const group=data?.groups.find(g=>g.id==='local-level');
  const rows=useMemo(()=>data&&group?rankWindow(group,data.school.id):[],[data,group]);
@@ -15,8 +15,13 @@ export function RankReveal({data,error,onRetry,audio,sound}:{data:Rankings|null;
  // the real rank can get stuck waiting for a browser animation API/promise.
  useLayoutEffect(()=>{
   if(!data||!group||!rows.some(s=>s.id===data.school.id))return;
-  const track=list.current;
-  if(track){const distance=Math.min(150,Math.max(68,track.getBoundingClientRect().height*.7));track.style.setProperty('--rank-travel',`${distance}px`)}
+  const reel=track.current,final=finalSegment.current;
+  if(reel&&final&&viewport.current){
+   const distance=final.offsetTop;
+   reel.style.setProperty('--reel-stop',`${-distance}px`);
+   reel.style.setProperty('--reel-cruise',`${-distance*.75}px`);
+   viewport.current.style.height=`${final.offsetHeight+2}px`;
+  }
   const started=performance.now();
   moving.current=true;SetLanded(false);
   const finish=()=>{moving.current=false;SetLanded(true)};
@@ -30,8 +35,6 @@ export function RankReveal({data,error,onRetry,audio,sound}:{data:Rankings|null;
   if(!data||!audio||!sound||!moving.current||document.hidden)return;
   if(played.current?.data===data&&played.current.replay===replay)return;
   played.current={data,replay};
-  const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if(reduced)return;
   void audio.resume().catch(()=>{});
   return playRankReveal(audio);
  },[data,audio,sound,replay]);
@@ -50,16 +53,30 @@ export function RankReveal({data,error,onRetry,audio,sound}:{data:Rankings|null;
     <GameWord text={group.rank?`${group.rank}위`:'첫 도전'} tone="gold"/>
    </div>
   </div>
-  <div className="rank-viewport">
+  <div className="rank-viewport" ref={viewport}>
    <div className="rank-lanes" aria-hidden="true"><i/><i/><i/></div>
-   <ol className="rank-list-track" ref={list} data-cycle={replay%2} style={{'--rank-motion':`${RANK_MOTION_MS}ms`} as import('react').CSSProperties} aria-label="앞뒤 학교 순위">
-    {rows.map((s,i)=><li className={`rank-row${s.id===data.school.id?' our-rank':''}`} key={s.id} style={{'--row-delay':`${100+i*65}ms`} as import('react').CSSProperties} aria-current={s.id===data.school.id?'true':undefined}>
-     <b className="rank-position">{s.rank??'—'}<small>위</small></b>
-     <span className="rank-school" title={s.name}><span className="rank-school-name">{shortSchoolName(s.name)}</span>{s.id===data.school.id&&<small>우리 학교</small>}</span>
-     <strong>{s.score.toLocaleString()}<small>점</small></strong>
-     {s.id===data.school.id&&<span className="rank-sheen" aria-hidden="true"/>}
-    </li>)}
-   </ol>
+   <div className="rank-reel-track" ref={track} data-cycle={replay%2} style={{'--rank-motion':`${RANK_MOTION_MS}ms`} as import('react').CSSProperties}>
+    <div className="rank-reel-loops" aria-hidden="true">
+     {Array.from({length:rows.length===1?8:6},(_,cycle)=><div className="rank-reel-cycle" key={cycle}>
+      {rows.map(s=><div className="rank-row rank-ghost-row" key={s.id}>
+       <b className="rank-position">{s.rank??'—'}<small>위</small></b>
+       <span className="rank-school"><span className="rank-school-name">{shortSchoolName(s.name)}</span>{s.id===data.school.id&&<small>우리 학교</small>}</span>
+       <strong>{s.score.toLocaleString()}<small>점</small></strong>
+      </div>)}
+      <div className="rank-reel-divider"><i/><i/><i/></div>
+     </div>)}
+    </div>
+    <div className="rank-final-segment" ref={finalSegment}>
+     <ol className="rank-list-track" ref={list} aria-label="앞뒤 학교 순위">
+      {rows.map(s=><li className={`rank-row${s.id===data.school.id?' our-rank':''}`} key={s.id} data-school-id={s.id} aria-current={s.id===data.school.id?'true':undefined}>
+       <b className="rank-position">{s.rank??'—'}<small>위</small></b>
+       <span className="rank-school" title={s.name}><span className="rank-school-name">{shortSchoolName(s.name)}</span>{s.id===data.school.id&&<small>우리 학교</small>}</span>
+       <strong>{s.score.toLocaleString()}<small>점</small></strong>
+       {s.id===data.school.id&&<span className="rank-sheen" aria-hidden="true"/>}
+      </li>)}
+     </ol>
+    </div>
+   </div>
   </div>
   <div className="rank-footer">
    <p className="rank-chase" aria-live="polite">{landed?chase:'\u00a0'}</p>
