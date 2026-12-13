@@ -34,7 +34,7 @@ try{
   await page.route('**/api/gr',async route=>{
    const input=route.request().postDataJSON();let json={};
    if(input.action==='rankings'){await new Promise(resolve=>setTimeout(resolve,150));json=data}
-   else if(input.action==='begin')json={id:'rank-regression',seed:123,token:'a'.repeat(64),version:'2026-12-clock-v3'};
+   else if(input.action==='begin')json={id:'rank-regression',seed:123,token:'a'.repeat(64),version:'2026-12-fever-exit-v4'};
    else if(input.action==='submit')json={score:300,hits:0,bonus:300};
    else if(input.action==='watchlist')json=[];
    else json={page:0,total:12004,rows,podium:rows.slice(0,3),filteredTotal:5};
