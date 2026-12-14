@@ -11,7 +11,7 @@ npm test
 npm run build
 ```
 
-로컬 주소는 http://localhost:3000 입니다. Vite 개발 서버에도 같은 API 중계가 붙어 있어 학교 목록·순위·경기 시작이 실제 서버와 연결됩니다. `npm run build`는 최신 소스 다운로드 ZIP도 자동 생성합니다.
+로컬 주소는 http://localhost:3000 입니다. Vite 개발 서버에도 같은 API 중계가 붙어 있어 학교 목록·순위·경기 시작이 실제 서버와 연결됩니다. `npm run build`는 학교 목록을 복원하고 게임을 빌드합니다. 소스 ZIP은 공개 배포하지 않으며 소스 관리는 GitHub에서 합니다.
 
 ## Vercel 자동 배포
 

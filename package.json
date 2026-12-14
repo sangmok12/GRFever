@@ -4,7 +4,7 @@
   "scripts": {
     "dev": "vite --host 0.0.0.0",
     "build": "tsc && vite build",
-    "prebuild": "node scripts/package-source.mjs",
+    "prebuild": "node scripts/restore-schools.mjs",
     "test": "node --experimental-strip-types scripts/verify-clock.ts && node --experimental-strip-types scripts/verify-fever.ts && node --test scripts/proxy.test.mjs && node --experimental-strip-types scripts/verify-rivals.ts && node --experimental-strip-types scripts/verify-social.ts && node --experimental-strip-types scripts/verify-rank-window.ts",
     "predev": "node scripts/restore-schools.mjs",
     "test:browser": "node scripts/verify-rank-browser.mjs && node scripts/verify-champions-browser.mjs && node scripts/verify-fever-browser.mjs && node scripts/verify-analytics-browser.mjs && node scripts/verify-scores-browser.mjs && node scripts/verify-history-browser.mjs && node scripts/verify-remember-browser.mjs",
@@ -22,7 +22,6 @@
     "node": "22.x"
   },
   "devDependencies": {
-    "fflate": "^0.8.4",
     "playwright": "^1.66.0"
   }
 }
