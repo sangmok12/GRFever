@@ -6,10 +6,10 @@ export async function operations(data:Record<string,any>,req:Request,db:DB,hash:
   return{status:200,body:await db('rpc/gr_champions','POST',{p_school:data.schoolId||null})};
  }
  if(action==='admin_login'){
-  if(typeof data.username!=='string'||!/^[a-z0-9_]{3,32}$/.test(data.username)||typeof data.password!=='string'||data.password.length<8||data.password.length>128)return{status:401,body:{error:'아이디 또는 비밀번호를 확인해주세요'}};
+  if((data.remember!==undefined&&typeof data.remember!=='boolean')||typeof data.username!=='string'||!/^[a-z0-9_]{3,32}$/.test(data.username)||typeof data.password!=='string'||data.password.length<8||data.password.length>128)return{status:401,body:{error:'아이디 또는 비밀번호를 확인해주세요'}};
   const token=Array.from(crypto.getRandomValues(new Uint8Array(32))).map(b=>b.toString(16).padStart(2,'0')).join('');
   const ip=req.headers.get('x-forwarded-for')?.split(',')[0]||'unknown';
-  const result=await db('rpc/gr_admin_login','POST',{p_username:data.username,p_password_hash:await hash(data.password),p_ip:await hash(ip+key),p_session:await hash(token)});
+  const result=await db('rpc/gr_admin_login_remember','POST',{p_remember:data.remember===true,p_username:data.username,p_password_hash:await hash(data.password),p_ip:await hash(ip+key),p_session:await hash(token)});
   return result.error?{status:401,body:result}:{status:200,body:{...result,token}};
  }
  if(action!=='admin')return null;
