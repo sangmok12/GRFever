@@ -17,9 +17,14 @@ export async function operations(data:Record<string,any>,req:Request,db:DB,hash:
  if(!/^[a-f0-9]{64}$/.test(token))return{status:401,body:{error:'관리자 로그인이 필요합니다'}};
  const session=await hash(token);
  try{await db('rpc/gr_admin_actor','POST',{p_session:session})}catch{return{status:401,body:{error:'로그인이 만료됐습니다. 다시 로그인해주세요'}}}
- const allowed=['dashboard','runs','settings','logo','close','moderate','logout'];
+ const allowed=['dashboard','runs','settings','logo','close','moderate','logout','analytics'];
  if(!allowed.includes(data.operation))return{status:400,body:{error:'지원하지 않는 관리 기능'}};
  const payload=data.payload&&typeof data.payload==='object'&&!Array.isArray(data.payload)?data.payload:{};
+ if(data.operation==='analytics'){
+  const {days=7,province='',district='',level=''}=payload;
+  if(![1,7,30,90].includes(days)||typeof province!=='string'||province.length>40||typeof district!=='string'||district.length>40||!['','초등학교','중학교','고등학교'].includes(level)||(district&&!province))return{status:400,body:{error:'집계 필터를 확인해주세요'}};
+  return{status:200,body:await db('rpc/gr_admin_analytics','POST',{p_session:session,p_days:days,p_province:province,p_district:district,p_level:level})};
+ }
  if(data.operation==='logo'&&payload.image){
   if(!/^B\d{9}$/.test(payload.schoolId)||typeof payload.image!=='string'||payload.image.length>200000)return{status:400,body:{error:'로고 파일이 너무 큽니다'}};
   let bytes:Uint8Array;try{bytes=Uint8Array.from(atob(payload.image),c=>c.charCodeAt(0))}catch{return{status:400,body:{error:'이미지 형식 오류'}}}
