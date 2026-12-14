@@ -17,9 +17,10 @@ export async function operations(data:Record<string,any>,req:Request,db:DB,hash:
  if(!/^[a-f0-9]{64}$/.test(token))return{status:401,body:{error:'관리자 로그인이 필요합니다'}};
  const session=await hash(token);
  try{await db('rpc/gr_admin_actor','POST',{p_session:session})}catch{return{status:401,body:{error:'로그인이 만료됐습니다. 다시 로그인해주세요'}}}
- const allowed=['dashboard','runs','settings','logo','close','moderate','logout','analytics','scores'];
+ const allowed=['dashboard','runs','settings','logo','close','moderate','logout','analytics','scores','week'];
  if(!allowed.includes(data.operation))return{status:400,body:{error:'지원하지 않는 관리 기능'}};
  const payload=data.payload&&typeof data.payload==='object'&&!Array.isArray(data.payload)?data.payload:{};
+ if(data.operation==='week'){return{status:200,body:await db('rpc/gr_admin_week','POST',{p_session:session,p_week:payload.week,p_query:payload.query||'',p_level:payload.level||'',p_province:payload.province||'',p_district:payload.district||'',p_page:payload.page??0})};}
  if(data.operation==='scores'){return{status:200,body:await db('rpc/gr_admin_scores','POST',{p_session:session,p_action:payload.mode||'view',p_data:payload})};}
  if(data.operation==='analytics'){
   const {days=7,province='',district='',level=''}=payload;
