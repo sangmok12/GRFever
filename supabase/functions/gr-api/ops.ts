@@ -23,9 +23,9 @@ export async function operations(data:Record<string,any>,req:Request,db:DB,hash:
  if(data.operation==='week'){return{status:200,body:await db('rpc/gr_admin_week','POST',{p_session:session,p_week:payload.week,p_query:payload.query||'',p_level:payload.level||'',p_province:payload.province||'',p_district:payload.district||'',p_page:payload.page??0})};}
  if(data.operation==='scores'){return{status:200,body:await db('rpc/gr_admin_scores','POST',{p_session:session,p_action:payload.mode||'view',p_data:payload})};}
  if(data.operation==='analytics'){
-  const {days=7,province='',district='',level=''}=payload;
-  if(![1,7,30,90].includes(days)||typeof province!=='string'||province.length>40||typeof district!=='string'||district.length>40||!['','초등학교','중학교','고등학교'].includes(level)||(district&&!province))return{status:400,body:{error:'집계 필터를 확인해주세요'}};
-  return{status:200,body:await db('rpc/gr_admin_analytics','POST',{p_session:session,p_days:days,p_province:province,p_district:district,p_level:level})};
+  const {days=7,week,province='',district='',level=''}=payload;
+  if((week?(typeof week!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(week)):![1,7,30,90].includes(days))||typeof province!=='string'||province.length>40||typeof district!=='string'||district.length>40||!['','초등학교','중학교','고등학교'].includes(level)||(district&&!province))return{status:400,body:{error:'집계 필터를 확인해주세요'}};
+  return{status:200,body:await db(week?'rpc/gr_admin_analytics_week':'rpc/gr_admin_analytics','POST',{p_session:session,...(week?{p_week:week}:{p_days:days}),p_province:province,p_district:district,p_level:level})};
  }
  if(data.operation==='logo'&&payload.image){
   if(!/^B\d{9}$/.test(payload.schoolId)||typeof payload.image!=='string'||payload.image.length>200000)return{status:400,body:{error:'로고 파일이 너무 큽니다'}};

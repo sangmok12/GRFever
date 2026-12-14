@@ -27,6 +27,11 @@ begin
  perform public.gr_close_week(w);d:=public.gr_admin_week(sess,w);assert d->>'closedAt' is not null;assert (select count(*)=2 from jsonb_array_elements(d->'champions') c where c->>'kind'='national-all');
  x:=public.gr_admin_scores(sess,'apply',jsonb_build_object('schoolId','B000002124','week',w,'amount',100,'reason','주간 화면 연동 검증','requestId',gen_random_uuid()));
  d:=public.gr_admin_week(sess,w);assert (d->'schools'->0->>'score')::int=400;assert (select count(*)=1 from jsonb_array_elements(d->'champions') c where c->>'kind'='national-all');assert (d->'summary'->>'players')::int=1;assert (d->'summary'->>'starts')::int=2;
+ d:=public.gr_admin_analytics_week(sess,w);assert (d->'summary'->>'starts')::int=2;assert (d->'summary'->>'completed')::int=1;assert (d->'summary'->>'players')::int=1;assert (d->'summary'->>'score')::int=100;assert jsonb_array_length(d->'daily')=7;assert (d->>'fromAt')::timestamptz='2000-01-02T15:00:00Z'::timestamptz;assert (d->>'toAt')::timestamptz='2000-01-09T15:00:00Z'::timestamptz;
+ assert not has_function_privilege('anon','public.gr_admin_analytics_week(text,date,text,text,text)','execute');
+ d:=public.gr_league_week(w,'national','','','','B000002124',0,'');assert d->>'week'=w::text;assert (d->'mine'->>'score')::int=400;assert (d->'podium'->0->>'score')::int=400;
+ d:=public.gr_league_week(w,'local','서울특별시','송파구','초등학교','B000002124',0,'');assert (d->'mine'->>'rank')::int=1;
+ d:=public.gr_league_week(w-7,'national','','','','B000002124',0,'서울가락');assert (d->'mine'->>'score')::int=0;assert d->'mine'->>'rank' is null;
  blocked:=false;begin perform public.gr_admin_week(sess,w+1);exception when others then blocked:=true;end;assert blocked;
 end $test$;
 rollback;

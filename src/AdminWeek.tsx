@@ -1,3 +1,4 @@
+import {currentWeek,shiftWeek as shift} from './weeks';
 import {useEffect,useMemo,useRef,useState} from 'react';
 import {adminCall,type AdminSession} from './admin-api';
 import type {School} from './api';
@@ -7,12 +8,10 @@ type Team={id:string;name:string;province:string;district:string;level:string;sc
 type Winner={id:string;kind:string;category:string;name:string;score:number;logo_path:string|null};
 type Region={province:string;district:string;players:number;starts:number;completed:number;score:number;schools:number};
 type Weekly={week:string;fromAt:string;toAt:string;asOf:string;closedAt:string|null;revision:number|null;summary:{score:number;schools:number;players:number;starts:number;completed:number};champions:Winner[];total:number;page:number;schools:Team[];regions:Region[]};
-export function currentWeek(){const d=new Date(Date.now()+9*3600000);d.setUTCDate(d.getUTCDate()-(d.getUTCDay()||7)+1);return d.toISOString().slice(0,10)}
-function shift(w:string,n:number){const d=new Date(w+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+n*7);return d.toISOString().slice(0,10)}
 function date(w:string){return w.replaceAll('-','.')}
 const fmt=(n:number)=>n.toLocaleString('ko-KR');
-export default function AdminWeek({session,schools,weeks,onChanged,onUnauthorized,onBusy}:{session:AdminSession;schools:School[];weeks:string[];onChanged:()=>Promise<void>;onUnauthorized:()=>void;onBusy:(busy:boolean)=>void}){
- const [week,Week]=useState(currentWeek),[query,Query]=useState(''),[level,Level]=useState(''),[province,Province]=useState(''),[district,District]=useState(''),[page,Page]=useState(0),[filters,Filters]=useState(false),[selected,Selected]=useState<string|null>(null),[busy,Busy]=useState(false),[reload,Reload]=useState(0),[data,Data]=useState<Weekly|null>(null),[loading,Loading]=useState(true),[error,ErrorText]=useState('');
+export default function AdminWeek({session,schools,weeks,onChanged,onUnauthorized,onBusy,week,onWeekChange:Week}:{week:string;onWeekChange:(week:string)=>void;session:AdminSession;schools:School[];weeks:string[];onChanged:()=>Promise<void>;onUnauthorized:()=>void;onBusy:(busy:boolean)=>void}){
+ const [query,Query]=useState(''),[level,Level]=useState(''),[province,Province]=useState(''),[district,District]=useState(''),[page,Page]=useState(0),[filters,Filters]=useState(false),[selected,Selected]=useState<string|null>(null),[busy,Busy]=useState(false),[reload,Reload]=useState(0),[data,Data]=useState<Weekly|null>(null),[loading,Loading]=useState(true),[error,ErrorText]=useState('');
  useEffect(()=>{onBusy(busy);return()=>onBusy(false)},[busy,onBusy]);
  const callbacks=useRef({onChanged,onUnauthorized});callbacks.current={onChanged,onUnauthorized};
  const choices=useMemo(()=>[...new Set([...Array.from({length:53},(_,i)=>shift(currentWeek(),-i)),...weeks])].sort().reverse(),[weeks]);

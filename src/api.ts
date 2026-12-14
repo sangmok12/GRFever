@@ -16,6 +16,6 @@ export function getRankings(schoolId:string){return request<Rankings>({action:'r
 
 export type LeagueRow={id:string;name:string;province:string;district:string;level:string;score:number;hits:number;runs?:number;rank:number|null;tied?:number};
 export type League={week:string;total:number;participating:number;totalScore:number;totalHits:number;filteredTotal:number;page:number;rows:LeagueRow[];podium:LeagueRow[];mine:LeagueRow|null;chase:LeagueRow|null;clickLeader:LeagueRow|null};
-export type LeagueFilter={scope:'national'|'local';province:string;district:string;level:string;schoolId?:string;page:number;q:string};
+export type LeagueFilter={week?:string;scope:'national'|'local';province:string;district:string;level:string;schoolId?:string;page:number;q:string};
 export function getLeague(filter:LeagueFilter,signal?:AbortSignal){return request<League>({action:'league',...filter},signal)}
 export function getWatchlist(ids:string[],signal?:AbortSignal){return request<LeagueRow[]>({action:'watchlist',ids},signal)}
