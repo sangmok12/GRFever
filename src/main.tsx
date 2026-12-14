@@ -23,8 +23,15 @@ function leaveStage(){if(saving)return;pausedRef.current=false;SetPaused(false);
 function pauseGame(){const a=state.current;if(a.phase!=='play'||pausedRef.current)return;a.elapsed=Math.min(roundDuration(a),(performance.now()-a.start)/1000);if(a.elapsed>=roundDuration(a)){save();return}pauseAt.current=performance.now();pausedRef.current=true;pointer.current=null;music.current?.stop();SetPaused(true);G({...a})}
 function resumeGame(){if(!pausedRef.current)return;state.current.start+=performance.now()-pauseAt.current;pausedRef.current=false;pointer.current=null;inputReadyAt.current=performance.now()+250;unlockAudio();SetPaused(false)}
 useEffect(()=>{if(!paused)return;pauseResume.current?.focus();const key=(e:KeyboardEvent)=>{if(e.key==='Escape'){e.preventDefault();resumeGame()}if(e.key==='Tab'){const nodes=document.querySelectorAll<HTMLButtonElement>('.pause-card button');if(nodes.length===2&&((e.shiftKey&&document.activeElement===nodes[0])||(!e.shiftKey&&document.activeElement===nodes[1]))){e.preventDefault();nodes[e.shiftKey?1:0].focus()}}};window.addEventListener('keydown',key);return()=>window.removeEventListener('keydown',key)},[paused]);
-useEffect(()=>{if(g.phase==='play'&&!paused&&musicEnabled&&audio.current&&!document.hidden){music.current??=new GameMusic(audio.current);music.current.play()}else music.current?.stop();return()=>music.current?.stop()},[g.phase,musicEnabled,paused]);
-useEffect(()=>{const visible=()=>{if(document.hidden){music.current?.stop();pauseGame()}else if(state.current.phase==='play'&&!pausedRef.current&&musicEnabled){unlockAudio();music.current?.play()}};document.addEventListener('visibilitychange',visible);return()=>document.removeEventListener('visibilitychange',visible)},[musicEnabled]);
+useEffect(()=>{
+ let active=true;
+ const sync=()=>{if(!active)return;if(!musicEnabled||document.hidden||(focused&&(g.phase!=='play'||paused))||audio.current?.state!=='running'){music.current?.stop();return}music.current??=new GameMusic(audio.current);music.current.setScene(focused?'game':'lobby');music.current.play()};
+ const gesture=()=>{if(!musicEnabled)return;unlockAudio();void audio.current?.resume().then(sync).catch(()=>{});sync()};
+ const visible=()=>{if(document.hidden)music.current?.stop();else if(audio.current&&musicEnabled)void audio.current.resume().then(sync).catch(()=>{})};
+ sync();window.addEventListener('pointerup',gesture,{capture:true});window.addEventListener('keydown',gesture,{capture:true});document.addEventListener('visibilitychange',visible);
+ return()=>{active=false;window.removeEventListener('pointerup',gesture,{capture:true});window.removeEventListener('keydown',gesture,{capture:true});document.removeEventListener('visibilitychange',visible);music.current?.stop()};
+},[focused,g.phase,musicEnabled,paused]);
+useEffect(()=>{const visible=()=>{if(document.hidden)pauseGame()};document.addEventListener('visibilitychange',visible);return()=>document.removeEventListener('visibilitychange',visible)},[]);
 useEffect(()=>{if(!focused)return;const y=window.scrollY;document.body.classList.add('stage-open');pointer.current=null;window.scrollTo({top:0,left:0,behavior:'instant'});return()=>{document.body.classList.remove('stage-open');window.scrollTo({top:y,left:0,behavior:'instant'})}},[focused]);
 useEffect(()=>()=>music.current?.dispose(),[]);
 function selectSchool(){SetPickerMode('select');SetPicker(true)}

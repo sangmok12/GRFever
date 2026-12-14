@@ -1,4 +1,3 @@
-import {currentWeek,shiftWeek} from './weeks';
 import {ChampionHero,SchoolCrown,SchoolSeal,TrophyCabinet} from './Champions';
 import {useEffect,useRef,useState} from 'react';
 import {getLeague,getWatchlist,type School,type Rankings,type League,type LeagueRow} from './api';
@@ -26,9 +25,9 @@ export function RankingLobby({school,best,directory,ranks,onStart,onSchool,busy,
  const current=dataKey===leagueKey?data:null,myScore=historical?(current?.mine?.score??0):(ranks?.groups[0]?.score??current?.mine?.score??0);
  const national=!historical&&ranks?.groups.find(g=>g.id==='national-all'),local=!historical&&ranks?.groups.find(g=>g.id==='local-all');
  const rankText=(row:LeagueRow)=>row.rank?`${(row.tied||0)>1?'공동 ':''}${row.rank}위`:'—';
- function selectWeek(w:string){Week(w);Page(0);Q('');Search('');Compare(null);requestAnimationFrame(()=>document.querySelector('.league-period')?.scrollIntoView({block:'start',behavior:'smooth'}))}
+ function selectWeek(w:string){Week(w);Page(0);Q('');Search('');Compare(null);requestAnimationFrame(()=>document.querySelector('.history-heading')?.scrollIntoView({block:'start',behavior:'smooth'}))}
  return <div className="clean-lobby"><ChampionHero onRankings={w=>{filter('national','');selectWeek(w)}}/>
-  <div className="league-period" aria-label="랭킹 주차"><div><button aria-pressed={!historical} onClick={()=>selectWeek('')}>이번 주</button><button aria-pressed={historical} onClick={()=>selectWeek(shiftWeek(currentWeek(),-1))}>지난주</button></div><span>{(week||currentWeek()).replaceAll('-','.')} 주차{historical?' · 지난 기록':''}</span></div>
+  {historical&&<div className="history-heading" role="region" aria-label="지난주 랭킹"><div><strong>지난주 랭킹</strong><span>{week.replaceAll('-','.')} 주차</span></div><button onClick={()=>selectWeek('')} aria-label="지난주 랭킹 닫기">닫기 ×</button></div>}
   <section className="league-front" aria-label="학교 순위" aria-busy={loading}>
    <div className="league-controls"><div className="region-tabs" aria-label="순위 지역">{[['national','전국'],['local','동네']].map(([v,label])=><button key={v} aria-pressed={scope===v} onClick={()=>filter(v as 'national'|'local')}>{label}</button>)}</div><div className="level-tabs" aria-label="학교급">{levels.map(([v,label])=><button key={label} aria-pressed={level===v} onClick={()=>filter(scope,v)}>{label}</button>)}</div></div>
    {scope==='local'&&<div className="region-select"><select aria-label="랭킹 시·도" value={province} onChange={e=>{P(e.target.value);D('');Page(0)}}><option value="">시·도</option>{provinces.map(p=><option key={p}>{p}</option>)}</select><select aria-label="랭킹 시·군·구" value={district} disabled={!province} onChange={e=>{D(e.target.value);Page(0)}}><option value="">시·군·구</option>{districts.map(d=><option key={d}>{d}</option>)}</select></div>}
